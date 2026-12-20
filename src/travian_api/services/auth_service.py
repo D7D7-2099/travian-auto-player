@@ -366,8 +366,7 @@ class AuthService:
 
         try:
             cache_data = json.loads(self._jwt_cache_path.read_text())
-            jwt = cache_data.get("jwt",
-"SESS_ID", "")
+            jwt = cache_data.get("jwt", "")
 
             if jwt and self._is_jwt_valid(jwt):
                 villages = [Village(**v) for v in cache_data.get("villages", [])]
