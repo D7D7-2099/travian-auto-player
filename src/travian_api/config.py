@@ -13,7 +13,7 @@ class Settings(BaseSettings):
     # base_url = the game server (e.g. https://ts1.x1.europe.travian.com)
     # Same credentials can be used on multiple servers, but each server is a separate game world
     base_url: str = Field(default="", description="Game server URL (required)")
-    x_version: str = Field(default="389", description="Game client version (from gpack)")
+    x_version: str = Field(default="524.3", description="Game client version (from gpack)")
 
     # SSRF allowlist for user-supplied server URLs. A public IP passing the
     # loopback/private checks is not enough on a shared deployment: a plausible
@@ -21,7 +21,7 @@ class Settings(BaseSettings):
     # user's Travian credentials. Only hosts under one of these suffixes are
     # accepted. CSV so it stays a plain env var; add fan/regional TLDs here.
     allowed_server_hosts: str = Field(
-        default="travian.com",
+        default="travian.com,traviantop.com",
         description="Comma-separated host suffixes accepted as Travian servers (SSRF allowlist)",
     )
 
