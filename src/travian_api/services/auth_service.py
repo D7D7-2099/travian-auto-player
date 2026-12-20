@@ -87,7 +87,7 @@ class AuthService:
                     player_data = await self.http_client.post_json(
                         "/api/v1/graphql",
                         {
-                            "query": "{ ownPlayer { name tribeId villages { id name x y isMainVillage } } }"
+                            "query": "{ ownPlayer { name tribeId currentVillageId villages { id name x y } } }"
                         },
                         skip_reauth=True,
                     )
@@ -154,7 +154,7 @@ class AuthService:
                 player_data = await self.http_client.post_json(
                     "/api/v1/graphql",
                     {
-                        "query": "{ ownPlayer { name tribeId villages { id name x y isMainVillage } } }"
+                        "query": "{ ownPlayer { name tribeId currentVillageId villages { id name x y } } }"
                     },
                 )
                 own_player = player_data.get("data", {}).get("ownPlayer", {})
@@ -280,7 +280,12 @@ class AuthService:
                 for v in villages_data
                 if v.get("id")
             ]
-            if self._auth_state.village_id not in {v.id for v in self._auth_state.villages}:
+            village_ids = {v.id for v in self._auth_state.villages}
+            if self._auth_state.village_id not in village_ids:
+                current_id = own_player.get("currentVillageId")
+                if current_id in village_ids:
+                    self._auth_state.village_id = current_id
+                    return
                 main = next((v for v in self._auth_state.villages if v.is_main_village), None)
                 self._auth_state.village_id = main.id if main else self._auth_state.villages[0].id
 
