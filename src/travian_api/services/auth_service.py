@@ -53,6 +53,7 @@ class AuthService:
         self.http_client = http_client
         self.settings = settings
         self._auth_state: Optional[AuthState] = None
+        self._session_cookie_name: str = JWT_COOKIE_NAME
         self._jwt_cache_path = Path(settings.jwt_cache_path) if settings.jwt_cache_path else None
 
         # Set up re-auth callback
@@ -125,7 +126,7 @@ class AuthService:
                 "/api/v1/auth/login", login_payload, skip_reauth=True
             )
 
-            if "redirectTo" not in response or "code" not in response:
+            if "redirectTo" not in response:
                 raise AuthError("Invalid login response - missing redirectTo or code")
 
             redirect_url = self._safe_login_redirect(response["redirectTo"])
@@ -209,6 +210,7 @@ class AuthService:
         jwt_cookie_names = [
             JWT_COOKIE_NAME,
             "jwt",
+            "SESS_ID",
             "token",
             "authToken",
             "session",
@@ -217,6 +219,7 @@ class AuthService:
 
         for cookie_name in jwt_cookie_names:
             if cookie_name in cookies:
+                self._session_cookie_name = cookie_name
                 return cookies[cookie_name]
 
         # Check all cookies for JWT-like patterns (contains dots and base64)
@@ -336,6 +339,7 @@ class AuthService:
         try:
             cache_data = {
                 "jwt": auth_state.jwt,
+                "cookie_name": self._session_cookie_name,
                 "expires_at": auth_state.expires_at,
                 "player_name": auth_state.player_name,
                 "tribe_id": auth_state.tribe_id,
@@ -362,7 +366,8 @@ class AuthService:
 
         try:
             cache_data = json.loads(self._jwt_cache_path.read_text())
-            jwt = cache_data.get("jwt", "")
+            jwt = cache_data.get("jwt",
+"SESS_ID", "")
 
             if jwt and self._is_jwt_valid(jwt):
                 villages = [Village(**v) for v in cache_data.get("villages", [])]
@@ -376,7 +381,9 @@ class AuthService:
                 )
 
                 # Set cookie in HTTP client
-                self.http_client.set_cookie(JWT_COOKIE_NAME, jwt)
+                cookie_name = cache_data.get("cookie_name") or JWT_COOKIE_NAME
+                self._session_cookie_name = cookie_name
+                self.http_client.set_cookie(cookie_name, jwt)
 
         except Exception as exc:
             # Non-fatal: a cold or unreadable cache just means a fresh login.
