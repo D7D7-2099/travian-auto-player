@@ -123,6 +123,7 @@ _LOCALE_MAP: list[tuple[str, str]] = [
     (".fi.", "fi-FI,fi;q=0.9,en;q=0.8"),
     (".gr.", "el-GR,el;q=0.9,en;q=0.8"),
     ("europe.travian.com", "en-GB,en;q=0.9"),
+    ("traviantop.com", "ar-AE,ar;q=0.9,en;q=0.8"),
 ]
 _DEFAULT_ACCEPT_LANG = "en-US,en;q=0.9"
 
