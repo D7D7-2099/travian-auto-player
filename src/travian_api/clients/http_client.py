@@ -56,7 +56,7 @@ except ImportError:
 # X-Version on every API call is a fingerprint. Each pattern's capture group
 # must be version-shaped (digits with optional dots); anything else is ignored.
 _X_VERSION_PATTERNS = (
-    re.compile(r"gpack/(?:[^/]*?[-_/])?(\d+(?:\.\d+)*)/"),
+    re.compile(r"gpack(?:\.[^/\"'\s]+)?/(?:[^/]*?[-_/])?(\d+(?:\.\d+)*)/"),
     re.compile(r'window\.Travian\.version\s*=\s*["\'](\d+(?:\.\d+)*)["\']'),
     re.compile(r'<meta[^>]+name=["\']?x?-?version["\']?[^>]+content=["\'](\d+(?:\.\d+)*)["\']'),
 )
