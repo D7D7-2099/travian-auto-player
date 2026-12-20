@@ -32,7 +32,7 @@ export default function Connect() {
   const [connectingTo, setConnectingTo] = useState(null) // server name/url for the progress overlay
 
   // New server form state
-  const [serverUrl, setServerUrl] = useState('')
+  const [serverUrl, setServerUrl] = useState('https://tx500.traviantop.com')
   const [travianUsername, setTravianUsername] = useState('')
   const [travianPassword, setTravianPassword] = useState('')
   const [label, setLabel] = useState('')
@@ -285,7 +285,7 @@ export default function Connect() {
                     id="server-url"
                     type="text"
                     className="input-field"
-                    placeholder="https://ts2.x1.europe.travian.com"
+                    placeholder="https://tx500.traviantop.com"
                     value={serverUrl}
                     onChange={(e) => setServerUrl(e.target.value)}
                     disabled={formLoading}
